@@ -1,6 +1,8 @@
 use cursive::view::{Nameable, View};
 
 const SELECTED_TOTAL_ID: &str = "selected_total";
+const INFLOWS_TOTAL_ID: &str = "inflows_total";
+const OUTFLOWS_TOTAL_ID: &str = "outflows_total";
 const INFLOWS_TABLE_ID: &str = "inflows_table";
 const OUTFLOWS_TABLE_ID: &str = "outflows_table";
 
@@ -32,12 +34,15 @@ impl TxnTables {
             .collect();
         let mut inflows_table =
             super::txn_table::TxnTable::new(inflows, INFLOWS_TABLE_ID);
-        layout.add_child(cursive::views::TextView::new(format!(
-            "Inflows: {} ({} transaction{}",
-            crate::ynab::format_amount(inflows_table.amount()),
-            inflows_table.len(),
-            if inflows_table.len() == 1 { ") " } else { "s)" }
-        )));
+        layout.add_child(
+            cursive::views::TextView::new(format!(
+                "Inflows: {} ({} transaction{}",
+                crate::ynab::format_amount(inflows_table.amount()),
+                inflows_table.len(),
+                if inflows_table.len() == 1 { ") " } else { "s)" }
+            ))
+            .with_name(INFLOWS_TOTAL_ID),
+        );
         layout.add_child(
             cursive::views::CircularFocus::new(
                 cursive::views::ResizedView::with_min_height(
@@ -60,16 +65,19 @@ impl TxnTables {
             .collect();
         let mut outflows_table =
             super::txn_table::TxnTable::new(outflows, OUTFLOWS_TABLE_ID);
-        layout.add_child(cursive::views::TextView::new(format!(
-            "Outflows: {} ({} transaction{}",
-            crate::ynab::format_amount(outflows_table.amount()),
-            outflows_table.len(),
-            if outflows_table.len() == 1 {
-                ") "
-            } else {
-                "s)"
-            }
-        )));
+        layout.add_child(
+            cursive::views::TextView::new(format!(
+                "Outflows: {} ({} transaction{}",
+                crate::ynab::format_amount(outflows_table.amount()),
+                outflows_table.len(),
+                if outflows_table.len() == 1 {
+                    ") "
+                } else {
+                    "s)"
+                }
+            ))
+            .with_name(OUTFLOWS_TOTAL_ID),
+        );
         layout.add_child(
             cursive::views::CircularFocus::new(
                 cursive::views::ResizedView::with_full_screen(outflows_table),
@@ -178,6 +186,7 @@ fn submit(s: &mut cursive::Cursive) {
                 },
             )
             .unwrap();
+            render_txn_totals(s);
         }
     } else if total_amount != 0 {
         s.add_layer(super::util::dialog(&format!(
@@ -268,6 +277,7 @@ fn refresh(s: &mut cursive::Cursive) {
     )
     .unwrap();
 
+    render_txn_totals(s);
     render_selected_total(s);
 }
 
@@ -297,6 +307,61 @@ fn select(
     cursive::event::EventResult::with_cb(|s| {
         render_selected_total(s);
     })
+}
+
+fn render_txn_totals(s: &mut cursive::Cursive) {
+    let inflows: Vec<_> = s
+        .call_on_name(
+            INFLOWS_TABLE_ID,
+            |v: &mut cursive::views::OnEventView<
+                super::txn_table::TxnTableView,
+            >| {
+                v.get_inner_mut()
+                    .borrow_items()
+                    .iter()
+                    .map(|t| t.amount)
+                    .collect()
+            },
+        )
+        .unwrap();
+    let outflows: Vec<_> = s
+        .call_on_name(
+            OUTFLOWS_TABLE_ID,
+            |v: &mut cursive::views::OnEventView<
+                super::txn_table::TxnTableView,
+            >| {
+                v.get_inner_mut()
+                    .borrow_items()
+                    .iter()
+                    .map(|t| t.amount)
+                    .collect()
+            },
+        )
+        .unwrap();
+    let inflow: i64 = inflows.iter().sum();
+    let outflow: i64 = outflows.iter().sum();
+    s.call_on_name(INFLOWS_TOTAL_ID, |v: &mut cursive::views::TextView| {
+        let mut sstr =
+            cursive::utils::markup::StyledString::plain("Inflows: ");
+        sstr.append(crate::ynab::format_amount(inflow));
+        sstr.append(format!(
+            " ({} transaction{})",
+            inflows.len(),
+            if inflows.len() == 1 { "" } else { "s" }
+        ));
+        v.set_content(sstr);
+    });
+    s.call_on_name(OUTFLOWS_TOTAL_ID, |v: &mut cursive::views::TextView| {
+        let mut sstr =
+            cursive::utils::markup::StyledString::plain("Outflows: ");
+        sstr.append(crate::ynab::format_amount(outflow));
+        sstr.append(format!(
+            " ({} transaction{})",
+            outflows.len(),
+            if outflows.len() == 1 { "" } else { "s" }
+        ));
+        v.set_content(sstr);
+    });
 }
 
 fn render_selected_total(s: &mut cursive::Cursive) {
