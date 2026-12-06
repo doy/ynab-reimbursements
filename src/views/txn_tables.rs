@@ -149,10 +149,10 @@ fn submit(s: &mut cursive::Cursive) {
                             v.remove_item(idx);
                         }
                     }
-                    if let Some(row) = v.row() {
-                        if row >= v.len() {
-                            v.set_selected_row(v.len() - 1);
-                        }
+                    if let Some(row) = v.row()
+                        && row >= v.len()
+                    {
+                        v.set_selected_row(v.len() - 1);
                     }
                 },
             )
@@ -170,10 +170,10 @@ fn submit(s: &mut cursive::Cursive) {
                             v.remove_item(idx);
                         }
                     }
-                    if let Some(row) = v.row() {
-                        if row >= v.len() {
-                            v.set_selected_row(v.len() - 1);
-                        }
+                    if let Some(row) = v.row()
+                        && row >= v.len()
+                    {
+                        v.set_selected_row(v.len() - 1);
                     }
                 },
             )
