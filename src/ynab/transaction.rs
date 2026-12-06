@@ -84,8 +84,6 @@ impl Transaction {
         let mut st = ynab_api::models::SaveTransactionWithIdOrImportId::new();
         st.id = Some(Some(self.id.clone()));
         st.account_id = Some(self.account_id);
-        st.date = self.date.parse().ok();
-        st.amount = Some(self.amount);
         st.payee_id = Some(self.payee_id);
         st.category_id = Some(self.category_id);
         st.memo = Some(self.memo.clone());
