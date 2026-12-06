@@ -7,7 +7,7 @@ pub struct App {
 impl App {
     pub fn new(plan: crate::ynab::Plan) -> Self {
         let mut app = cursive::Cursive::default();
-        let term_width = app.screen_size().x;
+        let term_width = crossterm::terminal::size().unwrap().0;
         app.set_theme(Self::theme());
         app.add_global_callback('q', |s| s.quit());
 
@@ -16,7 +16,7 @@ impl App {
             "Plan: {} ({})\n{}",
             plan.name(),
             plan.id(),
-            "=".repeat(term_width),
+            "=".repeat(term_width.into()),
         )));
 
         layout.add_child(crate::views::TxnTables::new("txn_tables", &plan));

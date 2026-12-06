@@ -2211,6 +2211,7 @@ dependencies = [
 name = "ynab-reimbursements"
 version = "0.0.4"
 dependencies = [
+ "crossterm",
  "cursive",
  "cursive_table_view",
  "directories",

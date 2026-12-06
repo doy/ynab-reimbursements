@@ -6,6 +6,7 @@ pub enum TxnColumn {
     Date,
     Account,
     Payee,
+    Memo,
     Amount,
     TotalAmount,
 }
@@ -29,7 +30,13 @@ impl TxnTable {
             .column(TxnColumn::Selected, "Sel", |c| c.width(3))
             .column(TxnColumn::Date, "Date", |c| c.width(10))
             .column(TxnColumn::Account, "Account", |c| c.width(15))
-            .column(TxnColumn::Payee, "Payee", |c| c)
+            .column(TxnColumn::Payee, "Payee", |c| c);
+        if crossterm::terminal::size().unwrap().0 >= 100 {
+            table = table.column(TxnColumn::Memo, "Memo", |c| {
+                c.align(cursive::align::HAlign::Right).width(15)
+            });
+        }
+        table = table
             .column(TxnColumn::Amount, "Amount", |c| {
                 c.align(cursive::align::HAlign::Right).width(10)
             })
@@ -120,6 +127,7 @@ impl cursive_table_view::TableViewItem<TxnColumn>
             TxnColumn::Date => self.date.clone(),
             TxnColumn::Account => self.account.clone().unwrap_or_default(),
             TxnColumn::Payee => self.payee.clone().unwrap_or_default(),
+            TxnColumn::Memo => self.memo.clone().unwrap_or_default(),
             TxnColumn::Amount => crate::ynab::format_amount(self.amount),
             TxnColumn::TotalAmount => {
                 if self.amount == self.total_amount {
@@ -140,6 +148,7 @@ impl cursive_table_view::TableViewItem<TxnColumn>
             TxnColumn::Date => self.date.cmp(&other.date),
             TxnColumn::Account => self.account.cmp(&other.account),
             TxnColumn::Payee => self.payee.cmp(&other.payee),
+            TxnColumn::Memo => self.memo.cmp(&other.memo),
             TxnColumn::Amount => self.amount.cmp(&other.amount),
             TxnColumn::TotalAmount => self.amount.cmp(&other.total_amount),
         }
