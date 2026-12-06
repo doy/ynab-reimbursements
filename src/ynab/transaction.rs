@@ -21,7 +21,7 @@ pub struct Transaction {
 
 impl Transaction {
     pub fn from_transaction(
-        t: &ynab_api::models::TransactionSummary,
+        t: &ynab_api::models::TransactionSummaryBase,
     ) -> Self {
         let reimbursed = if let Some(Some(color)) = &t.flag_color {
             color == &ynab_api::models::TransactionFlagColor::Green
@@ -30,7 +30,7 @@ impl Transaction {
         };
         Self {
             id: t.id.clone(),
-            date: t.date.clone(),
+            date: t.date.to_string(),
             amount: t.amount,
             memo: t.memo.clone().flatten(),
             cleared: t.cleared,
@@ -50,8 +50,8 @@ impl Transaction {
     }
 
     pub fn from_sub_transaction(
-        t: &ynab_api::models::TransactionSummary,
-        st: &ynab_api::models::SubTransaction,
+        t: &ynab_api::models::TransactionSummaryBase,
+        st: &ynab_api::models::SubTransactionBase,
     ) -> Self {
         let reimbursed = if let Some(Some(color)) = &t.flag_color {
             color == &ynab_api::models::TransactionFlagColor::Green
@@ -60,7 +60,7 @@ impl Transaction {
         };
         Self {
             id: t.id.clone(),
-            date: t.date.clone(),
+            date: t.date.to_string(),
             amount: st.amount,
             memo: t.memo.clone().flatten(),
             cleared: t.cleared,
@@ -84,7 +84,7 @@ impl Transaction {
         let mut st = ynab_api::models::SaveTransactionWithIdOrImportId::new();
         st.id = Some(Some(self.id.clone()));
         st.account_id = Some(self.account_id);
-        st.date = Some(self.date.clone());
+        st.date = self.date.parse().ok();
         st.amount = Some(self.amount);
         st.payee_id = Some(self.payee_id);
         st.category_id = Some(self.category_id);

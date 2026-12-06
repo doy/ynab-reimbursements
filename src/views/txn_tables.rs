@@ -15,7 +15,7 @@ impl cursive::view::ViewWrapper for TxnTables {
 }
 
 impl TxnTables {
-    pub fn new(id: &'static str, budget: &crate::ynab::Budget) -> Self {
+    pub fn new(id: &'static str, plan: &crate::ynab::Plan) -> Self {
         let mut layout = cursive::views::LinearLayout::vertical();
 
         layout.add_child(
@@ -24,7 +24,7 @@ impl TxnTables {
                 .with_name(SELECTED_TOTAL_ID),
         );
 
-        let inflows = budget
+        let inflows = plan
             .reimbursables()
             .iter()
             .filter(|t| !t.reimbursed && t.amount > 0)
@@ -52,7 +52,7 @@ impl TxnTables {
 
         layout.add_child(cursive::views::TextView::new(" "));
 
-        let outflows = budget
+        let outflows = plan
             .reimbursables()
             .iter()
             .filter(|t| !t.reimbursed && t.amount <= 0)
@@ -126,9 +126,9 @@ fn submit(s: &mut cursive::Cursive) {
     let total_outflow: i64 = outflows.iter().map(|t| t.amount).sum();
     let total_amount = total_inflow + total_outflow;
     if total_amount == 0 && (inflows.len() + outflows.len() > 0) {
-        let budget: &mut crate::ynab::Budget = s.user_data().unwrap();
+        let plan: &mut crate::ynab::Plan = s.user_data().unwrap();
         let txns: Vec<_> = inflows.iter().chain(outflows.iter()).collect();
-        let err = budget.reconcile_transactions(&txns);
+        let err = plan.reconcile_transactions(&txns);
         if let Err(err) = err {
             s.add_layer(super::util::dialog(&format!("Error: {}", err)))
         } else {
@@ -188,14 +188,14 @@ fn submit(s: &mut cursive::Cursive) {
 }
 
 fn refresh(s: &mut cursive::Cursive) {
-    let budget: &mut crate::ynab::Budget = s.user_data().unwrap();
-    let err = budget.refresh();
+    let plan: &mut crate::ynab::Plan = s.user_data().unwrap();
+    let err = plan.refresh();
     if let Err(err) = err {
         s.add_layer(super::util::dialog(&format!("Error: {}", err)));
         return;
     }
 
-    let mut inflows: Vec<_> = budget
+    let mut inflows: Vec<_> = plan
         .reimbursables()
         .iter()
         .filter(|t| !t.reimbursed && t.amount > 0)
@@ -231,8 +231,8 @@ fn refresh(s: &mut cursive::Cursive) {
     )
     .unwrap();
 
-    let budget: &mut crate::ynab::Budget = s.user_data().unwrap();
-    let mut outflows: Vec<_> = budget
+    let plan: &mut crate::ynab::Plan = s.user_data().unwrap();
+    let mut outflows: Vec<_> = plan
         .reimbursables()
         .iter()
         .filter(|t| !t.reimbursed && t.amount <= 0)

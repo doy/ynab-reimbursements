@@ -1,9 +1,8 @@
-mod budget;
 mod client;
+mod plan;
 mod transaction;
 mod util;
 
-pub use budget::Budget;
-pub use budget::Error as BudgetError;
+pub use plan::{Error as PlanError, Plan};
 pub use transaction::Transaction;
 pub use util::format_amount;

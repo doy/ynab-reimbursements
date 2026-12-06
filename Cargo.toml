@@ -14,4 +14,4 @@ directories = "6.0"
 snafu = "0.9"
 tokio = { version = "1.54.1", features = ["full"] }
 uuid = "1.29.3"
-ynab-api = "4"
+ynab-api = "5"

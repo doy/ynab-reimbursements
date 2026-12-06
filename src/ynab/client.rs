@@ -5,11 +5,11 @@ pub enum Error {
     #[snafu(display("failed to update transactions: {}", source_msg))]
     UpdateTransactions { source_msg: String },
 
-    #[snafu(display("failed to get budgets: {}", source_msg))]
-    GetBudgets { source_msg: String },
+    #[snafu(display("failed to get plans: {}", source_msg))]
+    GetPlans { source_msg: String },
 
-    #[snafu(display("failed to get budget {}: {}", id, source_msg))]
-    GetBudgetById { id: String, source_msg: String },
+    #[snafu(display("failed to get plan {}: {}", id, source_msg))]
+    GetPlanById { id: String, source_msg: String },
 }
 
 pub type Result<T> = std::result::Result<T, Error>;
@@ -33,48 +33,48 @@ impl Client {
         }
     }
 
-    pub fn default_budget(&self) -> Result<ynab_api::models::BudgetDetail> {
-        let budget_id = self
+    pub fn default_plan(&self) -> Result<ynab_api::models::PlanDetail> {
+        let plan_id = self
             .rt
-            .block_on(ynab_api::apis::budgets_api::get_budgets(
+            .block_on(ynab_api::apis::plans_api::get_plans(
                 &self.configuration,
                 None,
             ))
-            .map_err(|e| Error::GetBudgets {
+            .map_err(|e| Error::GetPlans {
                 source_msg: format!("{:?}", e),
             })?
             .data
-            .budgets
+            .plans
             .first()
-            .ok_or_else(|| Error::GetBudgets {
-                source_msg: "no budgets found".to_string(),
+            .ok_or_else(|| Error::GetPlans {
+                source_msg: "no plans found".to_string(),
             })?
             .id
             .to_string();
         Ok(*self
             .rt
-            .block_on(ynab_api::apis::budgets_api::get_budget_by_id(
+            .block_on(ynab_api::apis::plans_api::get_plan_by_id(
                 &self.configuration,
-                &budget_id,
+                &plan_id,
                 None,
             ))
-            .map_err(|e| Error::GetBudgetById {
-                id: budget_id,
+            .map_err(|e| Error::GetPlanById {
+                id: plan_id,
                 source_msg: format!("{:?}", e),
             })?
             .data
-            .budget)
+            .plan)
     }
 
     pub fn update_transactions(
         &self,
-        budget_id: &str,
+        plan_id: &str,
         transactions: ynab_api::models::PatchTransactionsWrapper,
     ) -> Result<()> {
         self.rt
             .block_on(ynab_api::apis::transactions_api::update_transactions(
                 &self.configuration,
-                budget_id,
+                plan_id,
                 transactions,
             ))
             .map(|_| ())

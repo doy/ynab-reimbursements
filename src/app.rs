@@ -5,7 +5,7 @@ pub struct App {
 }
 
 impl App {
-    pub fn new(budget: crate::ynab::Budget) -> Self {
+    pub fn new(plan: crate::ynab::Plan) -> Self {
         let mut app = cursive::Cursive::default();
         let term_width = app.screen_size().x;
         app.set_theme(Self::theme());
@@ -13,15 +13,15 @@ impl App {
 
         let mut layout = cursive::views::LinearLayout::vertical();
         layout.add_child(cursive::views::TextView::new(format!(
-            "Budget: {} ({})\n{}",
-            budget.name(),
-            budget.id(),
+            "Plan: {} ({})\n{}",
+            plan.name(),
+            plan.id(),
             "=".repeat(term_width),
         )));
 
-        layout.add_child(crate::views::TxnTables::new("txn_tables", &budget));
+        layout.add_child(crate::views::TxnTables::new("txn_tables", &plan));
 
-        app.set_user_data(budget);
+        app.set_user_data(plan);
         app.add_fullscreen_layer(layout);
 
         Self { cursive: app }

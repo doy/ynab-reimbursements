@@ -2,8 +2,8 @@ use snafu::{OptionExt, ResultExt};
 
 #[derive(Debug, snafu::Snafu)]
 pub enum Error {
-    #[snafu(display("couldn't get default budget: {}", source))]
-    GetBudget { source: super::client::Error },
+    #[snafu(display("couldn't get default plan: {}", source))]
+    GetPlan { source: super::client::Error },
 
     #[snafu(display("couldn't update transactions: {}", source))]
     UpdateTransactions { source: super::client::Error },
@@ -14,33 +14,33 @@ pub enum Error {
 
 pub type Result<T> = std::result::Result<T, Error>;
 
-pub struct Budget {
+pub struct Plan {
     client: super::client::Client,
     id: String,
     name: String,
     reimbursables: Vec<super::transaction::Transaction>,
 }
 
-impl Budget {
+impl Plan {
     pub fn new(key: &str) -> Result<Self> {
         let client = super::client::Client::new(key);
-        let budget = client.default_budget().context(GetBudgetSnafu)?;
-        let reimbursables = Self::get_reimbursables(&budget)?;
-        let budget = Self {
+        let plan = client.default_plan().context(GetPlanSnafu)?;
+        let reimbursables = Self::get_reimbursables(&plan)?;
+        let plan = Self {
             client,
-            id: budget.id.to_string(),
-            name: budget.name.clone(),
+            id: plan.id.to_string(),
+            name: plan.name.clone(),
             reimbursables,
         };
-        budget.check();
-        Ok(budget)
+        plan.check();
+        Ok(plan)
     }
 
     pub fn refresh(&mut self) -> Result<()> {
-        let budget = self.client.default_budget().context(GetBudgetSnafu)?;
-        self.id = budget.id.to_string();
-        self.name = budget.name.clone();
-        self.reimbursables = Self::get_reimbursables(&budget)?;
+        let plan = self.client.default_plan().context(GetPlanSnafu)?;
+        self.id = plan.id.to_string();
+        self.name = plan.name.clone();
+        self.reimbursables = Self::get_reimbursables(&plan)?;
         self.check();
         Ok(())
     }
@@ -79,9 +79,9 @@ impl Budget {
     }
 
     fn get_reimbursables(
-        budget: &ynab_api::models::BudgetDetail,
+        plan: &ynab_api::models::PlanDetail,
     ) -> Result<Vec<super::transaction::Transaction>> {
-        let reimbursables_id = budget
+        let reimbursables_id = plan
             .categories
             .as_ref()
             .and_then(|categories| {
@@ -93,7 +93,7 @@ impl Budget {
             .context(FindReimbursablesCategorySnafu)?;
 
         let mut payee_map = std::collections::HashMap::new();
-        if let Some(payees) = &budget.payees {
+        if let Some(payees) = &plan.payees {
             for p in payees {
                 payee_map.insert(p.id, p.name.clone());
             }
@@ -101,7 +101,7 @@ impl Budget {
         let payee_map = payee_map;
 
         let mut account_map = std::collections::HashMap::new();
-        if let Some(accounts) = &budget.accounts {
+        if let Some(accounts) = &plan.accounts {
             for a in accounts {
                 account_map.insert(a.id, a.name.clone());
             }
@@ -111,7 +111,7 @@ impl Budget {
         let mut reimbursables = vec![];
 
         let mut transaction_map = std::collections::HashMap::new();
-        if let Some(transactions) = &budget.transactions {
+        if let Some(transactions) = &plan.transactions {
             for t in transactions {
                 transaction_map.insert(t.id.clone(), t);
 
@@ -141,7 +141,7 @@ impl Budget {
         }
         let transaction_map = transaction_map;
 
-        if let Some(subtransactions) = &budget.subtransactions {
+        if let Some(subtransactions) = &plan.subtransactions {
             for st in subtransactions {
                 if let Some(Some(category_id)) = &st.category_id {
                     if category_id != &reimbursables_id {
