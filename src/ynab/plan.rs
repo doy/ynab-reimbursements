@@ -49,10 +49,6 @@ impl Plan {
         self.name.clone()
     }
 
-    pub fn id(&self) -> String {
-        self.id.clone()
-    }
-
     pub fn reimbursables(&self) -> &[super::transaction::Transaction] {
         &self.reimbursables
     }

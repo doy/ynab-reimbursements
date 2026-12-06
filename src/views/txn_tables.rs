@@ -18,13 +18,24 @@ impl cursive::view::ViewWrapper for TxnTables {
 
 impl TxnTables {
     pub fn new(id: &'static str, plan: &crate::ynab::Plan) -> Self {
+        let term_width = crossterm::terminal::size().unwrap().0;
+
         let mut layout = cursive::views::LinearLayout::vertical();
 
-        layout.add_child(
+        let mut header = cursive::views::LinearLayout::horizontal();
+        header.add_child(cursive::views::TextView::new(format!(
+            "Plan: {}",
+            plan.name(),
+        )));
+        header.add_child(cursive::views::ResizedView::with_full_width(
             cursive::views::TextView::new("Selected: $0.00 (0 transactions)")
                 .h_align(cursive::align::HAlign::Right)
                 .with_name(SELECTED_TOTAL_ID),
-        );
+        ));
+        layout.add_child(header);
+        layout.add_child(cursive::views::TextView::new(
+            "=".repeat(term_width.into()).to_string(),
+        ));
 
         let inflows = plan
             .reimbursables()
@@ -55,7 +66,9 @@ impl TxnTables {
             .wrap_arrows(),
         );
 
-        layout.add_child(cursive::views::TextView::new(" "));
+        layout.add_child(cursive::views::TextView::new(
+            "=".repeat(term_width.into()).to_string(),
+        ));
 
         let outflows = plan
             .reimbursables()
