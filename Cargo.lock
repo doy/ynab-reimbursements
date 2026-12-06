@@ -2209,7 +2209,7 @@ dependencies = [
 
 [[package]]
 name = "ynab-reimbursements"
-version = "0.0.4"
+version = "0.0.5"
 dependencies = [
  "crossterm",
  "cursive",
