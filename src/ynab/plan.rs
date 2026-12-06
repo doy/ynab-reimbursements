@@ -184,7 +184,6 @@ impl Plan {
 
     fn check(&self) {
         self.check_reconciled();
-        self.check_has_inflows();
     }
 
     fn check_reconciled(&self) {
@@ -199,18 +198,6 @@ impl Plan {
                 "reconciled reimbursables don't sum to $0.00: ${}",
                 crate::ynab::format_amount(reconciled_amount)
             );
-            std::process::exit(1);
-        }
-    }
-
-    fn check_has_inflows(&self) {
-        let txns = self
-            .reimbursables()
-            .iter()
-            .filter(|t| !t.reimbursed && t.amount > 0)
-            .count();
-        if txns == 0 {
-            eprintln!("no transactions to reconcile");
             std::process::exit(1);
         }
     }
